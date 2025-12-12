@@ -9,13 +9,13 @@ import './Main.css';
 export default class Main extends Component{
   state = {
     novaTarefa : '',
-    tarefas:[
-    ]
+    tarefas:[],
+    index: -1,
   }
 
 handleSubmit = (e)=>{
   e.preventDefault();
-  const {tarefas} = this.state;
+  const {tarefas, index} = this.state;
   let {novaTarefa} = this.state;
   novaTarefa = novaTarefa.trim();
 
@@ -23,16 +23,35 @@ handleSubmit = (e)=>{
 
   const novasTarefas = [...tarefas]
 
-  this.setState({
-    tarefas: [...novasTarefas, novaTarefa]
+  if (index === -1) {
+    this.setState({
+    tarefas: [...novasTarefas, novaTarefa],
+    novaTarefa: ''
   })
+  } else {
+    novasTarefas[index] = novaTarefa
 
+  this.setState({
+    tarefas: [...novasTarefas],
+    index: -1,
+    novaTarefa:''
+  })
+  }
 }
 
   handleChange = (e) =>{
     this.setState({
       novaTarefa: e.target.value
     })
+  }
+
+    handleEdit = (e, index) => {
+    const {tarefas} = this.state
+
+    this.setState({
+    index,
+    novaTarefa: tarefas[index],
+  })
   }
 
   handleDelete = (e, index) => {
@@ -42,7 +61,7 @@ handleSubmit = (e)=>{
 
     this.setState({
     tarefas: [...novasTarefas]
-  })
+    })
   }
 
   render(){
@@ -61,11 +80,11 @@ handleSubmit = (e)=>{
         {tarefas.map((tarefa, index)=>(
           <li key={tarefa}>{tarefa}
             <span>
-              <FaEdit 
+              <FaEdit
                 className="edit"
                 onClick={(e)=>{this.handleEdit(e, index)}}
                 />
-              <FaWindowClose 
+              <FaWindowClose
                 className="delete"
                 onClick={(e)=>{this.handleDelete(e, index)}}
                 />
