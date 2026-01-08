@@ -1,17 +1,38 @@
 import React, {Component} from "react";
 
-import { FaPlus } from 'react-icons/fa';
-import { FaEdit } from 'react-icons/fa';
-import { FaWindowClose } from 'react-icons/fa';
-
+import Form from './Form';
+import Tarefas from './Tarefas/index';
 import './Main.css';
 
 export default class Main extends Component{
+  constructor(props) {
+    super(props);
+    this.inputRef = React.createRef();
+  }
+
   state = {
     novaTarefa : '',
     tarefas:[],
     index: -1,
   }
+
+componentDidMount(){
+  const tarefas = JSON.parse(localStorage.getItem('tarefas'));
+
+  if(!tarefas) return;
+
+  this.setState({
+    tarefas
+  })
+}
+
+componentDidUpdate(prevProps, prevState){
+  const { tarefas } = this.state;
+
+  if (tarefas === prevState.tarefas) return;
+
+  localStorage.setItem('tarefas', JSON.stringify(tarefas))
+}
 
 handleSubmit = (e)=>{
   e.preventDefault();
@@ -21,13 +42,15 @@ handleSubmit = (e)=>{
 
   if(tarefas.indexOf(novaTarefa)!== -1)return;
 
+  if(novaTarefa ==='')return;
+
   const novasTarefas = [...tarefas]
 
   if (index === -1) {
     this.setState({
     tarefas: [...novasTarefas, novaTarefa],
     novaTarefa: ''
-  })
+  }, () => this.inputRef.current.focus())
   } else {
     novasTarefas[index] = novaTarefa
 
@@ -35,7 +58,7 @@ handleSubmit = (e)=>{
     tarefas: [...novasTarefas],
     index: -1,
     novaTarefa:''
-  })
+  }, () => this.inputRef.current.focus())
   }
 }
 
@@ -51,7 +74,7 @@ handleSubmit = (e)=>{
     this.setState({
     index,
     novaTarefa: tarefas[index],
-  })
+  }, () => this.inputRef.current.focus())
   }
 
   handleDelete = (e, index) => {
@@ -69,29 +92,19 @@ handleSubmit = (e)=>{
     return(
       <div className="main">
         <h1>Lista de Tarefa</h1>
+      <Form
+        handleSubmit={this.handleSubmit}
+        handleChange={this.handleChange}
+        novaTarefa={novaTarefa}
+        inputRef={this.inputRef}
+      />
 
-      <form onSubmit={this.handleSubmit} action="#" className="form">
-        <input onChange={this.handleChange} type="text" value={novaTarefa} />
-        <button  type="submit">
-          <FaPlus />
-        </button>
-      </form>
-      <ul className="tarefas">
-        {tarefas.map((tarefa, index)=>(
-          <li key={tarefa}>{tarefa}
-            <span>
-              <FaEdit
-                className="edit"
-                onClick={(e)=>{this.handleEdit(e, index)}}
-                />
-              <FaWindowClose
-                className="delete"
-                onClick={(e)=>{this.handleDelete(e, index)}}
-                />
-            </span>
-          </li>
-        ))}
-      </ul>
+      <Tarefas
+        handleEdit={this.handleEdit}
+        handleDelete={this.handleDelete}
+        tarefas={tarefas}
+      />
+
       </div>
     )
   }
